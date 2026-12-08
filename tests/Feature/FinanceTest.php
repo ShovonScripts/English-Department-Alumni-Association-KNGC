@@ -147,6 +147,24 @@ class FinanceTest extends TestCase
         $this->assertSame(0.0, $summary[2]['expenses']); // void never appears
     }
 
+    public function test_yearly_summary_includes_partial_payments(): void
+    {
+        $year = (int) now()->format('Y');
+
+        $this->makeMembershipWithPayments([1000]);
+        Payment::factory()->partial()->create([
+            'membership_id' => \App\Models\Membership::first()->id,
+            'amount' => 250,
+            'paid_at' => $year.'-01-20',
+        ]);
+        Payment::query()->where('amount', 1000)->update(['paid_at' => $year.'-01-15']);
+
+        $summary = $this->finance->yearlySummary($year);
+
+        $this->assertSame(1250.0, $summary[0]['collections']);
+        $this->assertSame(2, $summary[0]['collection_count']);
+    }
+
     public function test_expense_category_breakdown_excludes_void_and_computes_totals(): void
     {
         $events = ExpenseCategory::factory()->create(['name' => 'Events & Programs']);

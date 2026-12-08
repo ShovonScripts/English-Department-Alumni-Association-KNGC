@@ -17,7 +17,6 @@ class AlumniController extends Controller
         $search = trim((string) $request->query('search'));
         $batch = $request->query('batch');
         $graduationYear = $request->query('graduation_year');
-        $country = $request->query('country');
 
         $alumni = Alumni::query()
             ->where('status', Alumni::STATUS_ACTIVE)
@@ -29,7 +28,6 @@ class AlumniController extends Controller
             }))
             ->when($batch, fn ($query, $batch) => $query->where('batch', $batch))
             ->when($graduationYear, fn ($query, $year) => $query->where('graduation_year', $year))
-            ->when($country, fn ($query, $country) => $query->where('country', $country))
             ->orderBy('sort_order')
             ->orderBy('full_name')
             ->paginate(12)
@@ -41,7 +39,6 @@ class AlumniController extends Controller
                 'search' => $search,
                 'batch' => $batch,
                 'graduation_year' => $graduationYear,
-                'country' => $country,
             ],
             'batches' => Alumni::query()
                 ->where('status', Alumni::STATUS_ACTIVE)
@@ -55,18 +52,7 @@ class AlumniController extends Controller
                 ->distinct()
                 ->orderByDesc('graduation_year')
                 ->pluck('graduation_year'),
-            'countries' => Alumni::query()
-                ->where('status', Alumni::STATUS_ACTIVE)
-                ->whereNotNull('country')
-                ->distinct()
-                ->orderBy('country')
-                ->pluck('country'),
             'totalAlumni' => Alumni::query()->where('status', Alumni::STATUS_ACTIVE)->count(),
-            'totalCountries' => Alumni::query()
-                ->where('status', Alumni::STATUS_ACTIVE)
-                ->whereNotNull('country')
-                ->distinct('country')
-                ->count('country'),
             'totalBatches' => Alumni::query()
                 ->where('status', Alumni::STATUS_ACTIVE)
                 ->whereNotNull('batch')

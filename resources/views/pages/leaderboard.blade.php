@@ -197,9 +197,6 @@
                                                 @endif
                                                 <div>
                                                     <a href="{{ route('alumni.show', $entry->alumni_slug) }}" class="focus-ring font-medium text-navy-950 transition-colors hover:text-maroon-700">{{ $entry->alumni_name }}</a>
-                                                    @if ($entry->student_id)
-                                                        <p class="text-xs text-ink-soft">{{ $entry->student_id }}</p>
-                                                    @endif
                                                 </div>
                                             </div>
                                         </td>

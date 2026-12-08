@@ -88,7 +88,7 @@
                                 <svg class="h-5 w-5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                                 </svg>
-                                <span class="text-sm text-navy-900">City & Country</span>
+                                <span class="text-sm text-navy-900">City</span>
                             </div>
                             <div class="flex items-center gap-3 p-3 bg-navy-50 rounded-lg">
                                 <svg class="h-5 w-5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

@@ -87,7 +87,6 @@ class MembershipApplicationController extends Controller
 
             $application = MembershipApplication::create([
                 ...$validated,
-                'country' => $validated['country'] ?? 'Bangladesh',
                 'application_number' => MembershipApplication::generateApplicationNumber(),
                 'status' => ApplicationStatus::Pending,
                 'status_token_hash' => MembershipApplication::hashStatusToken($plainToken),

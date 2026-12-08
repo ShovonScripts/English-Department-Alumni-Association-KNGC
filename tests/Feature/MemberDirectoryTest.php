@@ -213,8 +213,8 @@ class MemberDirectoryTest extends TestCase
 
     public function test_search_by_batch(): void
     {
-        $this->createPublicMember(['full_name' => 'Batch Match', 'batch' => '2015']);
-        $this->createPublicMember(['full_name' => 'Batch Other', 'batch' => '2020']);
+        $this->createPublicMember(['full_name' => 'Batch Match', 'batch' => '2015', 'student_id' => 'EN-2015-001']);
+        $this->createPublicMember(['full_name' => 'Batch Other', 'batch' => '2020', 'student_id' => 'EN-2020-001']);
 
         $this->get(route('members.index', ['search' => '2015']))
             ->assertSee('Batch Match')
@@ -262,16 +262,6 @@ class MemberDirectoryTest extends TestCase
             ->assertDontSee('Year B');
     }
 
-    public function test_filter_by_country(): void
-    {
-        $this->createPublicMember(['full_name' => 'Country A', 'country' => 'Bangladesh']);
-        $this->createPublicMember(['full_name' => 'Country B', 'country' => 'India']);
-
-        $this->get(route('members.index', ['country' => 'Bangladesh']))
-            ->assertSee('Country A')
-            ->assertDontSee('Country B');
-    }
-
     public function test_filter_by_profession(): void
     {
         $this->createPublicMember(['full_name' => 'Prof A', 'profession' => 'Teacher']);
@@ -304,11 +294,11 @@ class MemberDirectoryTest extends TestCase
 
     public function test_combined_filters(): void
     {
-        $this->createPublicMember(['full_name' => 'Combo Match', 'batch' => '2015', 'country' => 'Bangladesh']);
-        $this->createPublicMember(['full_name' => 'Combo Wrong', 'batch' => '2010', 'country' => 'Bangladesh']);
-        $this->createPublicMember(['full_name' => 'Combo Wrong2', 'batch' => '2015', 'country' => 'India']);
+        $this->createPublicMember(['full_name' => 'Combo Match', 'batch' => '2015', 'profession' => 'Teacher']);
+        $this->createPublicMember(['full_name' => 'Combo Wrong', 'batch' => '2010', 'profession' => 'Teacher']);
+        $this->createPublicMember(['full_name' => 'Combo Wrong2', 'batch' => '2015', 'profession' => 'Engineer']);
 
-        $this->get(route('members.index', ['batch' => '2015', 'country' => 'Bangladesh']))
+        $this->get(route('members.index', ['batch' => '2015', 'profession' => 'Teacher']))
             ->assertSee('Combo Match')
             ->assertDontSee('Combo Wrong')
             ->assertDontSee('Combo Wrong2');
@@ -427,23 +417,12 @@ class MemberDirectoryTest extends TestCase
 
     public function test_statistics_match_database(): void
     {
-        $this->createPublicMember(['country' => 'Bangladesh', 'batch' => '2015']);
-        $this->createPublicMember(['country' => 'India', 'batch' => '2018']);
+        $this->createPublicMember(['batch' => '2015']);
+        $this->createPublicMember(['batch' => '2018']);
 
         $response = $this->get(route('members.index'));
         $response->assertOk();
         $response->assertSee('2'); // total members
-        $response->assertSee('2'); // countries
-    }
-
-    public function test_statistics_count_distinct_countries(): void
-    {
-        $this->createPublicMember(['country' => 'Bangladesh']);
-        $this->createPublicMember(['country' => 'Bangladesh']);
-        $this->createPublicMember(['country' => 'India']);
-
-        $response = $this->get(route('members.index'));
-        $response->assertOk();
     }
 
     public function test_statistics_count_distinct_batches(): void

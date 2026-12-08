@@ -217,6 +217,7 @@ class Feature20QAAuditTest extends TestCase
         $alumni = Alumni::factory()->create([
             'student_id' => 'KNGC-2024-100',
             'full_name' => 'John Smith',
+            'email' => 'case@test.com',
         ]);
         $type = MembershipType::factory()->create();
         Membership::factory()->active()->create([
@@ -240,6 +241,7 @@ class Feature20QAAuditTest extends TestCase
         $alumni = Alumni::factory()->create([
             'student_id' => 'KNGC-2024-101',
             'full_name' => 'Suspended User',
+            'email' => 'sus@test.com',
         ]);
         $type = MembershipType::factory()->create();
         Membership::factory()->create([
@@ -262,6 +264,7 @@ class Feature20QAAuditTest extends TestCase
         $alumni = Alumni::factory()->create([
             'student_id' => 'KNGC-2024-102',
             'full_name' => 'Cancelled User',
+            'email' => 'cancel@test.com',
         ]);
         $type = MembershipType::factory()->create();
         Membership::factory()->create([
@@ -567,7 +570,6 @@ class Feature20QAAuditTest extends TestCase
         $alumni = Alumni::factory()->create([
             'phone' => null,
             'city' => null,
-            'country' => null,
             'bio' => null,
             'profession' => null,
             'organization' => null,
@@ -586,7 +588,6 @@ class Feature20QAAuditTest extends TestCase
         $alumni = Alumni::factory()->create([
             'phone' => '1234567890',
             'city' => 'Dhaka',
-            'country' => 'Bangladesh',
             'bio' => 'A bio.',
             'profession' => 'Engineer',
             'organization' => 'ACME',
@@ -604,7 +605,6 @@ class Feature20QAAuditTest extends TestCase
         $alumni = Alumni::factory()->create([
             'phone' => '123',
             'city' => null,
-            'country' => null,
             'bio' => null,
             'profession' => null,
             'organization' => null,
@@ -1292,17 +1292,6 @@ class Feature20QAAuditTest extends TestCase
             'email' => $data['user']->email,
             'city' => str_repeat('A', 101),
         ])->assertSessionHasErrors('city');
-    }
-
-    public function test_profile_update_rejects_long_country(): void
-    {
-        $data = $this->createMemberWithUser();
-        $this->actingAs($data['user']);
-
-        $this->put(route('member.profile.update'), [
-            'email' => $data['user']->email,
-            'country' => str_repeat('A', 101),
-        ])->assertSessionHasErrors('country');
     }
 
     public function test_profile_update_rejects_long_bio(): void

@@ -41,6 +41,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\GalleryPublicController;
 use App\Http\Controllers\LeaderboardController as PublicLeaderboardController;
 use App\Http\Controllers\Member\CorrectionRequestController as MemberCorrectionRequestController;
+use App\Http\Controllers\Member\EmailVerificationController;
 use App\Http\Controllers\Member\MemberApplicationController;
 use App\Http\Controllers\Member\MemberAuthController;
 use App\Http\Controllers\Member\MemberDashboardController;
@@ -402,6 +403,16 @@ Route::prefix('member')->name('member.')->middleware('guest')->group(function ()
     Route::post('/reset-password', [MemberAuthController::class, 'reset'])->name('password.update');
 });
 
+Route::get('/member/verify-email', [EmailVerificationController::class, 'notice'])
+    ->middleware('auth')
+    ->name('verification.notice');
+Route::get('/member/verify-email/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->middleware(['auth', 'signed', 'throttle:6,1'])
+    ->name('verification.verify');
+Route::post('/member/email/verification-notification', [EmailVerificationController::class, 'send'])
+    ->middleware(['auth', 'throttle:6,1'])
+    ->name('verification.send');
+
 Route::delete('/member/logout', [MemberAuthController::class, 'logout'])->name('member.logout')->middleware('auth');
 Route::get('/member/account-status', [MemberAuthController::class, 'accountStatus'])->name('member.account-status');
 
@@ -411,7 +422,7 @@ Route::get('/member/account-status', [MemberAuthController::class, 'accountStatu
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('member')->name('member.')->middleware(['auth', 'member', 'member.active'])->group(function () {
+Route::prefix('member')->name('member.')->middleware(['auth', 'member', 'member.active', 'verified'])->group(function () {
     Route::get('/', [MemberDashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/profile', [MemberProfileController::class, 'show'])->name('profile');

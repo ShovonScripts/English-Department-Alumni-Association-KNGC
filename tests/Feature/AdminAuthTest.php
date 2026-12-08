@@ -443,28 +443,40 @@ class AdminAuthTest extends TestCase
 
     public function test_login_throttle_after_too_many_attempts(): void
     {
+        $key = 'admin@example.com|127.0.0.1';
+        RateLimiter::clear($key);
+
         $user = User::factory()->admin()->create([
             'email' => 'admin@example.com',
             'password' => Hash::make($this->password),
         ]);
 
-        for ($i = 0; $i < 6; $i++) {
+        for ($i = 0; $i < 5; $i++) {
             $this->post(route('admin.login.store'), [
                 'email' => 'admin@example.com',
                 'password' => 'wrong-password',
             ]);
         }
 
-        RateLimiter::clear('login');
-
         $this->post(route('admin.login.store'), [
             'email' => 'admin@example.com',
             'password' => 'wrong-password',
         ])->assertSessionHasErrors('email');
+
+        $this->post(route('admin.login.store'), [
+            'email' => 'admin@example.com',
+            'password' => $this->password,
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+        RateLimiter::clear($key);
     }
 
     public function test_throttle_message_is_user_friendly(): void
     {
+        $key = 'admin@example.com|127.0.0.1';
+        RateLimiter::clear($key);
+
         $user = User::factory()->admin()->create([
             'email' => 'admin@example.com',
             'password' => Hash::make($this->password),
@@ -477,12 +489,41 @@ class AdminAuthTest extends TestCase
             ]);
         }
 
-        RateLimiter::clear('login');
-
         $this->post(route('admin.login.store'), [
             'email' => 'admin@example.com',
             'password' => 'wrong-password',
         ])->assertSessionHasErrors('email');
+
+        RateLimiter::clear($key);
+    }
+
+    public function test_disabled_admin_cannot_log_in(): void
+    {
+        User::factory()->admin()->create([
+            'email' => 'disabled@example.com',
+            'password' => Hash::make($this->password),
+            'status' => 'disabled',
+        ]);
+
+        $this->post(route('admin.login.store'), [
+            'email' => 'disabled@example.com',
+            'password' => $this->password,
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_disabled_admin_session_is_rejected(): void
+    {
+        $admin = User::factory()->admin()->create([
+            'status' => 'disabled',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertRedirect(route('admin.login'));
+
+        $this->assertGuest();
     }
 
     // ── Password Security Tests ──────────────────────────────

@@ -18,6 +18,16 @@ class AdminMiddleware
             abort(403, 'Unauthorized. You do not have administrator access.');
         }
 
+        if (auth()->user()->fresh()->isDisabled()) {
+            auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('admin.login')->withErrors([
+                'email' => 'Your administrator account has been disabled.',
+            ]);
+        }
+
         return $next($request);
     }
 }

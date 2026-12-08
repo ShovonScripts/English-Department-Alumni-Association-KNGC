@@ -6,7 +6,6 @@
     'image' => null,
     'href' => null,
     'batch' => null,
-    'country' => null,
     'bio' => null,
     'membership_type' => null,
     'membership_tier' => null,
@@ -56,13 +55,6 @@
         @if ($graduation_year)
             <p class="mt-1.5 text-xs font-semibold uppercase tracking-wider text-maroon-600">
                 Class of {{ $graduation_year }}
-            </p>
-        @endif
-
-        {{-- Location / Country --}}
-        @if ($country)
-            <p class="mt-1 text-xs font-medium text-navy-400">
-                {{ $country }}
             </p>
         @endif
 

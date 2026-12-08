@@ -122,6 +122,38 @@ class PaymentTest extends TestCase
         $this->assertSame(FeePlan::count(), $response->viewData('feePlans')->count());
     }
 
+    public function test_create_page_exposes_fee_plan_select(): void
+    {
+        $this->seedTypesAndPlans();
+        $membership = Membership::factory()->active()->create([
+            'membership_type_id' => MembershipType::where('slug', 'general-member')->value('id'),
+        ]);
+        $this->actingAs($this->admin);
+
+        $this->get(route('admin.payments.create', ['membership_id' => $membership->id]))
+            ->assertOk()
+            ->assertSee('name="fee_plan_id"', false);
+    }
+
+    public function test_admin_can_edit_payment_without_resending_immutable_fields(): void
+    {
+        $this->seedTypesAndPlans();
+        $payment = Payment::factory()->partial()->create(['amount' => 20]);
+        $this->actingAs($this->admin);
+
+        $this->put(route('admin.payments.update', $payment), [
+            'amount' => '35',
+            'status' => PaymentStatus::Paid->value,
+            'paid_at' => now()->subDays(2)->toDateString(),
+            'reference' => 'Cash Receipt #9999',
+            'notes' => 'Corrected after recount.',
+        ])->assertRedirect(route('admin.payments.show', $payment));
+
+        $payment->refresh();
+        $this->assertEquals('35.00', $payment->amount);
+        $this->assertSame(PaymentStatus::Paid, $payment->status);
+    }
+
     public function test_admin_can_create_paid_payment(): void
     {
         [$types, $plans] = $this->seedTypesAndPlans();

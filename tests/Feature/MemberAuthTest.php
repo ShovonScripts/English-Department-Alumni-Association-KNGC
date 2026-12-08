@@ -8,9 +8,12 @@ use App\Models\MembershipTier;
 use App\Models\MembershipType;
 use App\Models\Payment;
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class MemberAuthTest extends TestCase
@@ -167,12 +170,62 @@ class MemberAuthTest extends TestCase
         ])->assertSessionHasErrors('student_id');
     }
 
+    public function test_registration_requires_matching_alumni_email(): void
+    {
+        $type = MembershipType::factory()->create();
+        $alumni = Alumni::factory()->create([
+            'student_id' => 'KNGC-2024-EMAIL',
+            'full_name' => 'Email Owner',
+            'email' => 'owner@test.com',
+        ]);
+        Membership::factory()->active()->create([
+            'alumni_id' => $alumni->id,
+            'membership_type_id' => $type->id,
+        ]);
+
+        $this->post(route('member.register.store'), [
+            'student_id' => 'KNGC-2024-EMAIL',
+            'full_name' => 'Email Owner',
+            'email' => 'attacker@test.com',
+            'password' => 'Password1',
+            'password_confirmation' => 'Password1',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'attacker@test.com']);
+    }
+
+    public function test_registration_fails_when_alumni_email_is_missing(): void
+    {
+        $type = MembershipType::factory()->create();
+        $alumni = Alumni::factory()->create([
+            'student_id' => 'KNGC-2024-NOEMAIL',
+            'full_name' => 'No Email',
+            'email' => null,
+        ]);
+        Membership::factory()->active()->create([
+            'alumni_id' => $alumni->id,
+            'membership_type_id' => $type->id,
+        ]);
+
+        $this->post(route('member.register.store'), [
+            'student_id' => 'KNGC-2024-NOEMAIL',
+            'full_name' => 'No Email',
+            'email' => 'new@test.com',
+            'password' => 'Password1',
+            'password_confirmation' => 'Password1',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
     public function test_registration_fails_when_alumni_already_has_user(): void
     {
         $type = MembershipType::factory()->create();
         $alumni = Alumni::factory()->create([
             'student_id' => 'KNGC-2024-001',
             'full_name' => 'Taken Alumni',
+            'email' => 'new@test.com',
         ]);
         Membership::factory()->active()->create([
             'alumni_id' => $alumni->id,
@@ -195,6 +248,7 @@ class MemberAuthTest extends TestCase
         $alumni = Alumni::factory()->create([
             'student_id' => 'KNGC-2024-001',
             'full_name' => 'No Membership',
+            'email' => 'a@b.com',
         ]);
         Membership::factory()->create([
             'alumni_id' => $alumni->id,
@@ -213,9 +267,12 @@ class MemberAuthTest extends TestCase
 
     public function test_successful_registration(): void
     {
+        Notification::fake();
+
         $alumni2 = Alumni::factory()->create([
             'student_id' => 'KNGC-2024-002',
             'full_name' => 'New Member',
+            'email' => 'new@test.com',
         ]);
         $type = MembershipType::factory()->create();
         Membership::factory()->active()->create([
@@ -236,14 +293,19 @@ class MemberAuthTest extends TestCase
             'alumni_id' => $alumni2->id,
         ]);
 
+        $user = User::where('email', 'new@test.com')->firstOrFail();
+
         $this->assertAuthenticated();
+        $this->assertNull($user->email_verified_at);
+        Notification::assertSentTo($user, VerifyEmail::class);
     }
 
-    public function test_successful_registration_redirects_to_dashboard(): void
+    public function test_successful_registration_redirects_to_verification_notice(): void
     {
         $alumni = Alumni::factory()->create([
             'student_id' => 'KNGC-2024-003',
             'full_name' => 'Dashboard Member',
+            'email' => 'dash@test.com',
         ]);
         $type = MembershipType::factory()->create();
         Membership::factory()->active()->create([
@@ -257,7 +319,69 @@ class MemberAuthTest extends TestCase
             'email' => 'dash@test.com',
             'password' => 'Password1',
             'password_confirmation' => 'Password1',
-        ])->assertRedirect(route('member.dashboard'));
+        ])->assertRedirect(route('verification.notice'));
+    }
+
+    public function test_unverified_member_cannot_access_dashboard(): void
+    {
+        $data = $this->createActiveMemberWithUser(['email_verified_at' => null]);
+
+        $this->actingAs($data['user'])
+            ->get(route('member.dashboard'))
+            ->assertRedirect(route('verification.notice'));
+    }
+
+    public function test_member_can_verify_email_with_signed_link(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $url = URL::temporarySignedRoute('verification.verify', now()->addMinutes(60), [
+            'id' => $user->id,
+            'hash' => sha1($user->email),
+        ]);
+
+        $this->actingAs($user)
+            ->get($url)
+            ->assertRedirect(route('member.dashboard'));
+
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_member_can_resend_verification_email(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)
+            ->post(route('verification.send'))
+            ->assertSessionHas('status');
+
+        Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    public function test_logging_in_from_verification_link_completes_email_verification(): void
+    {
+        $data = $this->createActiveMemberWithUser([
+            'email' => 'verify-redirect@test.com',
+            'email_verified_at' => null,
+        ]);
+
+        $url = URL::temporarySignedRoute('verification.verify', now()->addMinutes(60), [
+            'id' => $data['user']->id,
+            'hash' => sha1($data['user']->email),
+        ]);
+
+        // Clicking verification link while logged out redirects to member login with intended URL.
+        $this->get($url)->assertRedirect(route('member.login'));
+
+        $this->post(route('member.login.store'), [
+            'email' => 'verify-redirect@test.com',
+            'password' => 'Password1',
+        ])->assertRedirect($url);
+
+        $this->get($url)->assertRedirect(route('member.dashboard'));
+        $this->assertTrue($data['user']->fresh()->hasVerifiedEmail());
     }
 
     /*
@@ -649,7 +773,6 @@ class MemberAuthTest extends TestCase
             'email' => $data['user']->email,
             'phone' => '1234567890',
             'city' => 'Dhaka',
-            'country' => 'Bangladesh',
             'bio' => 'Hello world',
         ])->assertRedirect(route('member.profile'))
             ->assertSessionHas('success');
@@ -658,7 +781,6 @@ class MemberAuthTest extends TestCase
             'id' => $data['alumni']->id,
             'phone' => '1234567890',
             'city' => 'Dhaka',
-            'country' => 'Bangladesh',
             'bio' => 'Hello world',
         ]);
     }

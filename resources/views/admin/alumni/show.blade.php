@@ -78,7 +78,6 @@
                         'Designation' => $alumni->designation,
                         'Organization' => $alumni->organization,
                         'City' => $alumni->city,
-                        'Country' => $alumni->country,
                         'Email' => $alumni->email,
                         'Phone' => $alumni->phone,
                         'LinkedIn' => $alumni->linkedin_url,

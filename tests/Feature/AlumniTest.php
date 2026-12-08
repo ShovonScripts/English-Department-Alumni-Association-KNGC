@@ -38,15 +38,15 @@ class AlumniTest extends TestCase
     {
         $match = Alumni::factory()->create([
             'full_name' => 'Adeola Searchable',
-            'country' => 'Nigeria',
             'batch' => '2010',
+            'graduation_year' => 2014,
             'status' => Alumni::STATUS_ACTIVE,
             'is_featured' => false,
         ]);
         $other = Alumni::factory()->create([
             'full_name' => 'Bola Quiet',
-            'country' => 'Kenya',
             'batch' => '2005',
+            'graduation_year' => 2009,
             'status' => Alumni::STATUS_ACTIVE,
             'is_featured' => false,
         ]);
@@ -54,7 +54,7 @@ class AlumniTest extends TestCase
         $this->get(route('alumni.index', ['search' => 'Searchable']))
             ->assertSee('Adeola Searchable')
             ->assertDontSee('Bola Quiet');
-        $this->get(route('alumni.index', ['country' => 'Nigeria']))
+        $this->get(route('alumni.index', ['graduation_year' => 2014]))
             ->assertSee('Adeola Searchable')
             ->assertDontSee('Bola Quiet');
         $this->get(route('alumni.index', ['batch' => '2010']))

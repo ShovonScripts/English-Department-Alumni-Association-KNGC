@@ -135,18 +135,10 @@ $inputClass = 'w-full rounded-md border border-navy-300 bg-white px-4 py-2.5 tex
             @enderror
         </div>
 
-        <div>
+        <div class="sm:col-span-2">
             <label for="city" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft">City</label>
             <input type="text" id="city" name="city" value="{{ old('city', $event?->city) }}" placeholder="e.g. Dhaka" class="{{ $inputClass }}">
             @error('city')
-            <p class="mt-1.5 text-xs font-medium text-maroon-700">{{ $message }}</p>
-            @enderror
-        </div>
-
-        <div>
-            <label for="country" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft">Country</label>
-            <input type="text" id="country" name="country" value="{{ old('country', $event?->country) }}" placeholder="e.g. Bangladesh" class="{{ $inputClass }}">
-            @error('country')
             <p class="mt-1.5 text-xs font-medium text-maroon-700">{{ $message }}</p>
             @enderror
         </div>

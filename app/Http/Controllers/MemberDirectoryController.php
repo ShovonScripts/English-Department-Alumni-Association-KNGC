@@ -18,7 +18,6 @@ class MemberDirectoryController extends Controller
         $search = trim((string) $request->query('search'));
         $batch = $request->query('batch');
         $graduationYear = $request->query('graduation_year');
-        $country = $request->query('country');
         $profession = $request->query('profession');
         $typeId = $request->query('membership_type_id');
         $tierId = $request->query('membership_tier_id');
@@ -38,7 +37,6 @@ class MemberDirectoryController extends Controller
             }))
             ->when($batch, fn ($query, $value) => $query->whereHas('alumni', fn ($q) => $q->where('batch', $value)))
             ->when($graduationYear, fn ($query, $value) => $query->whereHas('alumni', fn ($q) => $q->where('graduation_year', $value)))
-            ->when($country, fn ($query, $value) => $query->whereHas('alumni', fn ($q) => $q->where('country', $value)))
             ->when($profession, fn ($query, $value) => $query->whereHas('alumni', fn ($q) => $q->where('profession', $value)))
             ->when($typeId, fn ($query, $value) => $query->where('membership_type_id', $value))
             ->when($tierId !== null && $tierId !== '', fn ($query) => $query->when(
@@ -56,7 +54,6 @@ class MemberDirectoryController extends Controller
                 'search' => $search,
                 'batch' => $batch,
                 'graduation_year' => $graduationYear,
-                'country' => $country,
                 'profession' => $profession,
                 'membership_type_id' => $typeId,
                 'membership_tier_id' => $tierId,
@@ -73,12 +70,6 @@ class MemberDirectoryController extends Controller
                 ->distinct()
                 ->orderByDesc('graduation_year')
                 ->pluck('graduation_year'),
-            'countries' => Alumni::query()
-                ->whereHas('membership', fn ($q) => $q->where('status', Membership::STATUS_ACTIVE)->where('is_public', true))
-                ->whereNotNull('country')
-                ->distinct()
-                ->orderBy('country')
-                ->pluck('country'),
             'professions' => Alumni::query()
                 ->whereHas('membership', fn ($q) => $q->where('status', Membership::STATUS_ACTIVE)->where('is_public', true))
                 ->whereNotNull('profession')
@@ -126,11 +117,6 @@ class MemberDirectoryController extends Controller
             'total_members' => (clone $base)->count(),
             'total_types' => (clone $base)->distinct('membership_type_id')->count('membership_type_id'),
             'total_tiers' => (clone $base)->whereNotNull('membership_tier_id')->distinct('membership_tier_id')->count('membership_tier_id'),
-            'total_countries' => Alumni::query()
-                ->whereHas('membership', fn ($q) => $q->where('status', Membership::STATUS_ACTIVE)->where('is_public', true))
-                ->whereNotNull('country')
-                ->distinct('country')
-                ->count('country'),
             'total_batches' => Alumni::query()
                 ->whereHas('membership', fn ($q) => $q->where('status', Membership::STATUS_ACTIVE)->where('is_public', true))
                 ->whereNotNull('batch')

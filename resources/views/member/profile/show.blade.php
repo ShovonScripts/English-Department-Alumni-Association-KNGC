@@ -198,7 +198,7 @@
                                 <div>
                                     <dt class="font-bold uppercase tracking-wider text-ink-soft">Location</dt>
                                     <dd class="mt-1 text-sm font-medium text-navy-900">
-                                        {{ collect([$alumni->city, $alumni->country])->filter()->implode(', ') ?: 'Not specified' }}
+                                        {{ $alumni->city ?: 'Not specified' }}
                                     </dd>
                                 </div>
                             </dl>

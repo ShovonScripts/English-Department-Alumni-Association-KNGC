@@ -29,7 +29,6 @@ class MembershipApplication extends Model
         'profession',
         'current_designation',
         'city',
-        'country',
         'address',
         'date_of_birth',
         'application_message',

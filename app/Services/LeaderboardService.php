@@ -257,7 +257,7 @@ class LeaderboardService
         }
 
         if (isset($filters['min_contribution']) && $filters['min_contribution'] !== null && $filters['min_contribution'] !== '') {
-            $query->whereRaw('CAST(lb.verified_total AS REAL) >= ?', [max(0, (float) $filters['min_contribution'])]);
+            $query->whereRaw('CAST(lb.verified_total AS DECIMAL(14, 2)) >= ?', [max(0, (float) $filters['min_contribution'])]);
         }
 
         return $query;

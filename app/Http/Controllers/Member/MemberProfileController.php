@@ -42,7 +42,6 @@ class MemberProfileController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
             'phone' => ['nullable', 'string', 'max:20'],
             'city' => ['nullable', 'string', 'max:100'],
-            'country' => ['nullable', 'string', 'max:100'],
             'bio' => ['nullable', 'string', 'max:1000'],
             'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_photo' => ['boolean'],
@@ -53,7 +52,6 @@ class MemberProfileController extends Controller
         $data = [
             'phone' => $request->phone,
             'city' => $request->city,
-            'country' => $request->country,
             'bio' => $request->bio,
         ];
 

@@ -45,7 +45,6 @@ class Alumni extends Model
         'organization',
         'profession',
         'city',
-        'country',
         'bio',
         'email',
         'phone',
@@ -121,11 +120,11 @@ class Alumni extends Model
     }
 
     /**
-     * A human-friendly location string, e.g. "Lagos, Nigeria".
+     * A human-friendly location string, e.g. "Dhaka".
      */
     public function getLocationAttribute(): ?string
     {
-        return collect([$this->city, $this->country])->filter()->implode(', ') ?: null;
+        return $this->city ?: null;
     }
 
     public function stories(): HasMany
@@ -183,7 +182,6 @@ class Alumni extends Model
             'profile_photo',
             'phone',
             'city',
-            'country',
             'profession',
             'bio',
             'organization',
@@ -207,7 +205,6 @@ class Alumni extends Model
             'profile_photo' => 'Add a profile photo',
             'phone' => 'Add your phone number',
             'city' => 'Add your city',
-            'country' => 'Add your country',
             'profession' => 'Add your profession',
             'bio' => 'Add a bio',
             'organization' => 'Add your organization',

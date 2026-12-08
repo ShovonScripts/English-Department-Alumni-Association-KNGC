@@ -25,13 +25,12 @@
             '@type' => 'Place',
             'name' => $event->venue,
         ];
-        if ($event->address || $event->city || $event->country) {
-            $jsonLd['location']['address'] = [
+        if ($event->address || $event->city) {
+            $jsonLd['location']['address'] = array_filter([
                 '@type' => 'PostalAddress',
                 'streetAddress' => $event->address,
                 'addressLocality' => $event->city,
-                'addressCountry' => $event->country,
-            ];
+            ]);
         }
     }
 

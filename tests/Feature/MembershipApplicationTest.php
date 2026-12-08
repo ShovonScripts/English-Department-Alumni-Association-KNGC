@@ -45,7 +45,6 @@ class MembershipApplicationTest extends TestCase
             'current_designation' => null,
             'address' => null,
             'city' => null,
-            'country' => null,
             'date_of_birth' => null,
             'application_message' => null,
         ], $overrides);

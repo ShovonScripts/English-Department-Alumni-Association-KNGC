@@ -115,7 +115,7 @@
                         <p class="mt-1 text-sm text-navy-950">{{ $event->address ?? '—' }}</p>
                     </div>
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-ink-soft">City, Country</p>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-ink-soft">City</p>
                         <p class="mt-1 text-sm text-navy-950">{{ $event->location ?? '—' }}</p>
                     </div>
                 </div>

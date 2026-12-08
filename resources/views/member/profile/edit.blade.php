@@ -112,17 +112,10 @@
                         <div class="premium-card p-6">
                             <h2 class="font-serif text-lg font-semibold text-navy-950 mb-1">Location</h2>
                             <p class="text-sm text-ink-soft mb-5">Where you're based now.</p>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                <div>
-                                    <label for="city" class="form-label">City</label>
-                                    <input type="text" id="city" name="city" value="{{ old('city', $alumni->city) }}" placeholder="e.g. Dhaka"
-                                           class="input-field" />
-                                </div>
-                                <div>
-                                    <label for="country" class="form-label">Country</label>
-                                    <input type="text" id="country" name="country" value="{{ old('country', $alumni->country) }}" placeholder="e.g. Bangladesh"
-                                           class="input-field" />
-                                </div>
+                            <div>
+                                <label for="city" class="form-label">City</label>
+                                <input type="text" id="city" name="city" value="{{ old('city', $alumni->city) }}" placeholder="e.g. Dhaka"
+                                       class="input-field" />
                             </div>
                         </div>
 

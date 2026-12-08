@@ -144,7 +144,6 @@ class EventController extends Controller
             'venue' => ['nullable', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:255'],
-            'country' => ['nullable', 'string', 'max:255'],
             'organizer' => ['nullable', 'string', 'max:255'],
             'capacity' => ['nullable', 'integer', 'min:1'],
             'registration_deadline' => ['nullable', 'date', 'before_or_equal:event_date'],

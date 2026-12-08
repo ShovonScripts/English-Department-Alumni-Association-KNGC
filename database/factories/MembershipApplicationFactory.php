@@ -31,7 +31,6 @@ class MembershipApplicationFactory extends Factory
             'current_designation' => fake()->optional(0.5)->jobTitle(),
             'address' => fake()->optional(0.8)->address(),
             'city' => fake()->optional(0.8)->city(),
-            'country' => fake()->randomElement(['Bangladesh', 'India', 'Nepal']),
             'date_of_birth' => fake()->optional(0.7)->dateTimeBetween('-30 years', '-20 years'),
             'application_message' => fake()->optional(0.5)->paragraph(),
             'status' => ApplicationStatus::Pending,

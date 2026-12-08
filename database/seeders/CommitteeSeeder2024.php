@@ -105,6 +105,7 @@ class CommitteeSeeder2024 extends Seeder
                     'is_admin' => false,
                     'alumni_id' => $alumni->id,
                     'status' => 'active',
+                    'email_verified_at' => now(),
                     'verified_at' => now(),
                 ]
             );

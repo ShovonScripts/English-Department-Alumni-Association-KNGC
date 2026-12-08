@@ -1,5 +1,7 @@
 @php
     $payment = $payment ?? null;
+    $feePlans = $feePlans ?? collect();
+    $preselectedMembershipId = $preselectedMembershipId ?? null;
     $inputClass = 'w-full rounded-md border border-navy-300 bg-white px-4 py-2.5 text-sm text-navy-950 placeholder-navy-400 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/30 focus:outline-none';
 @endphp
 
@@ -15,10 +17,32 @@
 
     <div
         x-data="{
-            membershipOptions: @js($memberships->map(fn ($m) => ['id' => $m->id, 'label' => trim(($m->alumni?->full_name ?? 'Unknown').' — '.$m->membership_number.' · '.($m->type?->name ?? ''))])->values()->all()),
-            membershipId: @js(old('membership_id', $payment?->membership_id)),
+            membershipOptions: @js($memberships->map(fn ($m) => [
+                'id' => $m->id,
+                'membership_type_id' => $m->membership_type_id,
+                'label' => trim(($m->alumni?->full_name ?? 'Unknown').' — '.$m->membership_number.' · '.($m->type?->name ?? '')),
+            ])->values()->all()),
+            feePlanOptions: @js($feePlans->map(fn ($p) => [
+                'id' => $p->id,
+                'membership_type_id' => $p->membership_type_id,
+                'label' => trim(($p->name ?? 'Fee plan').' — '.number_format((float) $p->amount).' BDT'),
+            ])->values()->all()),
+            membershipId: @js(old('membership_id', $payment?->membership_id ?? $preselectedMembershipId)),
+            feePlanId: @js(old('fee_plan_id', $payment?->fee_plan_id)),
             get selectedMembership() { return this.membershipOptions.find(m => m.id == this.membershipId) || null },
+            get availableFeePlans() {
+                return this.feePlanOptions.filter(plan => plan.membership_type_id == this.selectedMembership?.membership_type_id);
+            },
         }"
+        x-effect="
+            if (! this.selectedMembership) {
+                this.feePlanId = null;
+                return;
+            }
+            if (! this.availableFeePlans.some(plan => plan.id == this.feePlanId)) {
+                this.feePlanId = this.availableFeePlans.length === 1 ? this.availableFeePlans[0].id : null;
+            }
+        "
     >
         <div class="mt-6 grid gap-6 sm:grid-cols-2">
             <div class="sm:col-span-2">
@@ -40,6 +64,32 @@
                     <p class="mt-1.5 text-xs font-medium text-maroon-700">{{ $message }}</p>
                 @enderror
             </div>
+
+            @if ($payment)
+                <div>
+                    <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft">Fee Plan</label>
+                    <div class="rounded-md border border-navy-200 bg-cream px-4 py-2.5 text-sm font-medium text-navy-950">
+                        {{ $payment->feePlan?->name ?? 'Unknown plan' }}
+                        @if ($payment->feePlan)
+                            — {{ number_format((float) $payment->feePlan->amount) }} BDT
+                        @endif
+                    </div>
+                </div>
+            @else
+                <div>
+                    <label for="fee_plan_id" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft">Fee Plan *</label>
+                    <select id="fee_plan_id" name="fee_plan_id" required x-model.number="feePlanId" class="{{ $inputClass }} {{ $errors->has('fee_plan_id') ? 'border-maroon-400 ring-2 ring-maroon-500/20' : '' }}">
+                        <option value="">Select a fee plan…</option>
+                        <template x-for="plan in availableFeePlans" :key="plan.id">
+                            <option :value="plan.id" x-text="plan.label" :selected="plan.id === feePlanId"></option>
+                        </template>
+                    </select>
+                    <p class="mt-1.5 text-xs text-ink-soft">Only plans for the selected member's type are shown.</p>
+                    @error('fee_plan_id')
+                        <p class="mt-1.5 text-xs font-medium text-maroon-700">{{ $message }}</p>
+                    @enderror
+                </div>
+            @endif
 
             <div>
                 <label for="amount" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft">Amount Collected (BDT) *</label>

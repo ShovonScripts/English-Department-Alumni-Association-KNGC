@@ -122,7 +122,6 @@ class EventTest extends TestCase
         $event = Event::factory()->published()->create([
             'venue' => 'Great Hall',
             'city' => 'Lagos',
-            'country' => 'Nigeria',
         ]);
         $response = $this->get(route('events.show', $event));
         $response->assertOk();
@@ -276,7 +275,6 @@ class EventTest extends TestCase
             'end_time' => '16:00',
             'venue' => 'Test Venue',
             'city' => 'Lagos',
-            'country' => 'Nigeria',
             'status' => 'draft',
         ];
         $response = $this->post(route('admin.events.store'), $data);
@@ -462,13 +460,13 @@ class EventTest extends TestCase
 
     public function test_event_location_accessor(): void
     {
-        $event = Event::factory()->create(['city' => 'Lagos', 'country' => 'Nigeria']);
-        $this->assertEquals('Lagos, Nigeria', $event->location);
+        $event = Event::factory()->create(['city' => 'Lagos']);
+        $this->assertEquals('Lagos', $event->location);
     }
 
     public function test_event_location_accessor_with_null_values(): void
     {
-        $event = Event::factory()->create(['city' => null, 'country' => null]);
+        $event = Event::factory()->create(['city' => null]);
         $this->assertNull($event->location);
     }
 

@@ -81,7 +81,7 @@ class PaymentController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate($this->rules());
+        $validated = $request->validate($this->storeRules());
 
         $membership = Membership::query()->findOrFail($validated['membership_id']);
         $feePlan = FeePlan::query()->findOrFail($validated['fee_plan_id']);
@@ -131,7 +131,7 @@ class PaymentController extends Controller
         abort_if($payment->status === PaymentStatus::Void, 403, 'Voided payments cannot be edited.');
 
         return view('admin.payments.edit', [
-            'payment' => $payment->load(['membership.alumni', 'membership.type']),
+            'payment' => $payment->load(['membership.alumni', 'membership.type', 'feePlan']),
             'memberships' => Membership::query()
                 ->where(fn ($q) => $q
                     ->where('status', Membership::STATUS_ACTIVE)
@@ -147,12 +147,11 @@ class PaymentController extends Controller
     {
         abort_if($payment->status === PaymentStatus::Void, 403, 'Voided payments cannot be edited.');
 
-        $validated = $request->validate($this->rules());
-
-        unset($validated['membership_id']);
-        unset($validated['fee_plan_id']);
+        $validated = $request->validate($this->updateRules());
 
         $payment->update($validated);
+
+        $payment->membership->recalculateTier();
 
         return redirect()
             ->route('admin.payments.show', $payment)
@@ -199,11 +198,23 @@ class PaymentController extends Controller
             ->with('status', "Payment {$paymentNumber} has been permanently deleted.");
     }
 
-    protected function rules(): array
+    protected function storeRules(): array
     {
         return [
             'membership_id' => ['required', 'integer', Rule::exists('memberships', 'id')],
             'fee_plan_id' => ['required', 'integer', Rule::exists('fee_plans', 'id')],
+            ...$this->sharedRules(),
+        ];
+    }
+
+    protected function updateRules(): array
+    {
+        return $this->sharedRules();
+    }
+
+    protected function sharedRules(): array
+    {
+        return [
             'amount' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'status' => ['required', Rule::in([PaymentStatus::Paid->value, PaymentStatus::Partial->value, PaymentStatus::Waived->value])],
             'paid_at' => ['required', 'date', 'before_or_equal:today'],

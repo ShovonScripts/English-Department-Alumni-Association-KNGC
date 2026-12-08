@@ -36,7 +36,6 @@ class Event extends Model
         'venue',
         'address',
         'city',
-        'country',
         'organizer',
         'capacity',
         'registration_deadline',
@@ -111,7 +110,7 @@ class Event extends Model
 
     public function getLocationAttribute(): ?string
     {
-        return collect([$this->city, $this->country])->filter()->implode(', ') ?: null;
+        return $this->city ?: null;
     }
 
     public function getFormattedDateAttribute(): string

@@ -193,6 +193,24 @@ class PublicFinanceTest extends TestCase
         $response->assertSee('৳400');
     }
 
+    public function test_yearly_summary_and_last_updated_include_partial_payments(): void
+    {
+        $this->enableFinance();
+        $year = (int) now()->format('Y');
+        $membership = \App\Models\Membership::factory()->active()->create();
+        Payment::factory()->partial()->create([
+            'membership_id' => $membership->id,
+            'amount' => 750,
+            'paid_at' => $year.'-04-12',
+        ]);
+
+        $response = $this->get(route('finance.public', ['year' => $year]));
+        $response->assertOk();
+        $response->assertSee('April');
+        $response->assertSee('৳750');
+        $response->assertSee(\Illuminate\Support\Carbon::parse($year.'-04-12')->format('j F Y'));
+    }
+
     public function test_all_12_months_displayed(): void
     {
         $this->enableFinance();

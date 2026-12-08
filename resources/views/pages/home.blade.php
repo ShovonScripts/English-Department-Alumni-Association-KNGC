@@ -478,7 +478,6 @@
                     :field="$alumnus->organization"
                     :image="$alumnus->profile_photo_url"
                     :batch="$alumnus->batch"
-                    :country="$alumnus->country"
                     :membership_type="$alumnus->publicMembership?->type"
                     :membership_tier="$alumnus->publicMembership?->tier"
                     href="{{ route('alumni.show', $alumnus) }}" />

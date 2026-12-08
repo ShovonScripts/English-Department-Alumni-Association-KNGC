@@ -9,9 +9,8 @@
 
     {{-- Highlight strip --}}
     <section class="bg-cream py-12 sm:py-16">
-        <div class="container-page grid gap-5 sm:grid-cols-3">
-            <x-stat value="{{ number_format($totalAlumni) }}" label="Registered Alumni" />
-            <x-stat value="{{ number_format($totalCountries) }}" label="Countries Represented" accent />
+        <div class="container-page grid gap-5 sm:grid-cols-2">
+            <x-stat value="{{ number_format($totalAlumni) }}" label="Registered Alumni" accent />
             <x-stat value="{{ number_format($totalBatches) }}" label="Alumni Batches" />
         </div>
     </section>
@@ -37,7 +36,6 @@
                             :field="$alumnus->organization"
                             :image="$alumnus->profile_photo_url"
                             :batch="$alumnus->batch"
-                            :country="$alumnus->country"
                             :membership_type="$alumnus->publicMembership?->type"
                             :membership_tier="$alumnus->publicMembership?->tier"
                             href="{{ route('alumni.show', $alumnus) }}"
@@ -58,7 +56,7 @@
             />
 
             <form method="GET" action="{{ route('alumni.index') }}" class="mt-10 rounded-2xl border border-navy-100 bg-white/95 p-6 shadow-sm backdrop-blur-md sm:p-8">
-                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                     <div class="lg:col-span-2">
                         <label for="search" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft">Search</label>
                         <input
@@ -90,22 +88,12 @@
                             @endforeach
                         </select>
                     </div>
-
-                    <div>
-                        <label for="country" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft">Country</label>
-                        <select id="country" name="country" class="w-full rounded-xl border border-navy-300 bg-white px-4 py-2.5 text-sm text-navy-950 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/30 focus:outline-none">
-                            <option value="">All countries</option>
-                            @foreach ($countries as $option)
-                                <option value="{{ $option }}" @selected($filters['country'] == $option)>{{ $option }}</option>
-                            @endforeach
-                        </select>
-                    </div>
                 </div>
 
                 <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-navy-50 pt-4">
                     <div class="flex flex-wrap items-center gap-3">
                         <x-button type="submit" variant="navy" class="rounded-xl px-5">Search Alumni</x-button>
-                        @if ($filters['search'] !== '' || $filters['batch'] || $filters['graduation_year'] || $filters['country'])
+                        @if ($filters['search'] !== '' || $filters['batch'] || $filters['graduation_year'])
                             <a href="{{ route('alumni.index') }}" class="focus-ring inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-maroon-700 transition-colors hover:bg-maroon-50">
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -122,7 +110,7 @@
                 </div>
 
                 {{-- Active Filter Chips --}}
-                @if ($filters['search'] || $filters['batch'] || $filters['graduation_year'] || $filters['country'])
+                @if ($filters['search'] || $filters['batch'] || $filters['graduation_year'])
                     <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-navy-50 pt-3 text-xs">
                         <span class="font-semibold text-navy-600">Active Filters:</span>
                         @if ($filters['search'])
@@ -140,11 +128,6 @@
                                 Year: {{ $filters['graduation_year'] }}
                             </span>
                         @endif
-                        @if ($filters['country'])
-                            <span class="inline-flex items-center gap-1 rounded-full bg-navy-100 px-3 py-1 font-medium text-navy-900">
-                                {{ $filters['country'] }}
-                            </span>
-                        @endif
                     </div>
                 @endif
             </form>
@@ -159,7 +142,6 @@
                             :field="$alumnus->organization"
                             :image="$alumnus->profile_photo_url"
                             :batch="$alumnus->batch"
-                            :country="$alumnus->country"
                             :bio="$alumnus->bio"
                             :membership_type="$alumnus->publicMembership?->type"
                             :membership_tier="$alumnus->publicMembership?->tier"

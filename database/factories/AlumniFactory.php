@@ -60,7 +60,6 @@ class AlumniFactory extends Factory
         ];
 
         $cities = ['Dhaka', 'Chittagong', 'Sylhet', 'Rajshahi', 'Khulna', 'Barisal', 'Rangpur', 'Mymensingh'];
-        $countries = ['Bangladesh'];
 
         $slug = Str::slug($fullName).'-'.$this->faker->unique()->numberBetween(1000, 9999);
 
@@ -77,7 +76,6 @@ class AlumniFactory extends Factory
             'organization' => $this->faker->randomElement($organizations),
             'profession' => $this->faker->randomElement($professions),
             'city' => $this->faker->randomElement($cities),
-            'country' => $this->faker->randomElement($countries),
             'bio' => $this->faker->paragraphs(2, true),
             'email' => strtolower($firstName.'.'.$lastName.'@example.org'),
             'phone' => '+880 1'.$this->faker->numerify('####-####'),

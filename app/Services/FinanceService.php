@@ -245,7 +245,7 @@ class FinanceService
     private function groupedMonthlySums(string $table, string $dateColumn, int $year, array $statuses): array
     {
         $rows = DB::table($table)
-            ->where('status', $statuses)
+            ->whereIn('status', $statuses)
             ->whereYear($dateColumn, $year)
             ->selectRaw("substr({$dateColumn}, 1, 7) as ym, COALESCE(SUM(amount), 0) as total, COUNT(*) as count")
             ->groupBy('ym')

@@ -217,7 +217,7 @@ class PageController extends Controller
     private function financeLastUpdated(): ?Carbon
     {
         $latestPayment = DB::table('payments')
-            ->where('status', ['paid', 'partial'])
+            ->whereIn('status', ['paid', 'partial'])
             ->max('paid_at');
 
         $latestExpense = DB::table('expenses')

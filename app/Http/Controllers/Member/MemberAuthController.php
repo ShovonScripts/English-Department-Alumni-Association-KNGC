@@ -81,6 +81,18 @@ class MemberAuthController extends Controller
                 ])->onlyInput('email');
             }
 
+            if (! $user->hasVerifiedEmail()) {
+                $intendedPath = (string) parse_url((string) session('url.intended'), PHP_URL_PATH);
+
+                if (str_starts_with($intendedPath, '/member/verify-email/')) {
+                    return redirect()->intended(route('verification.notice'));
+                }
+
+                return redirect()
+                    ->route('verification.notice')
+                    ->with('status', 'Please verify your email address to access the member portal.');
+            }
+
             return redirect()->intended(route('member.dashboard'));
         }
 
@@ -180,6 +192,10 @@ class MemberAuthController extends Controller
 
         if ($user->isAdmin()) {
             return redirect()->route('admin.dashboard');
+        }
+
+        if (! $user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
         }
 
         return redirect()->route('member.dashboard');

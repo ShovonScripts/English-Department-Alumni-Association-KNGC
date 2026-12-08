@@ -9,11 +9,10 @@
 
     {{-- Statistics --}}
     <section class="bg-cream py-12 sm:py-16">
-        <div class="container-page grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        <div class="container-page grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <x-stat value="{{ number_format($stats['total_members']) }}" label="Public Members" accent />
             <x-stat value="{{ number_format($stats['total_types']) }}" label="Membership Types" />
             <x-stat value="{{ number_format($stats['total_tiers']) }}" label="Membership Tiers" />
-            <x-stat value="{{ number_format($stats['total_countries']) }}" label="Countries" />
             <x-stat value="{{ number_format($stats['total_batches']) }}" label="Batches" />
         </div>
     </section>
@@ -62,17 +61,7 @@
                     </div>
                 </div>
 
-                <div class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                    <div>
-                        <label for="country" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft">Country</label>
-                        <select id="country" name="country" class="w-full rounded-md border border-navy-300 bg-white px-4 py-2.5 text-sm text-navy-950 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/30 focus:outline-none">
-                            <option value="">All countries</option>
-                            @foreach ($countries as $option)
-                                <option value="{{ $option }}" @selected($filters['country'] == $option)>{{ $option }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
+                <div class="mt-4 grid gap-4 md:grid-cols-3">
                     <div>
                         <label for="profession" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft">Profession</label>
                         <select id="profession" name="profession" class="w-full rounded-md border border-navy-300 bg-white px-4 py-2.5 text-sm text-navy-950 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/30 focus:outline-none">
@@ -107,7 +96,7 @@
 
                 <div class="mt-6 flex flex-wrap items-center gap-3">
                     <x-button type="submit" variant="navy">Search Members</x-button>
-                    @if ($members->total() > 0 || $filters['search'] !== '' || $filters['batch'] || $filters['graduation_year'] || $filters['country'] || $filters['profession'] || $filters['membership_type_id'] || $filters['membership_tier_id'])
+                    @if ($members->total() > 0 || $filters['search'] !== '' || $filters['batch'] || $filters['graduation_year'] || $filters['profession'] || $filters['membership_type_id'] || $filters['membership_tier_id'])
                         <a href="{{ route('members.index') }}" class="focus-ring inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-sm font-semibold text-navy-800 transition-colors hover:bg-navy-50">
                             Clear filters
                         </a>
@@ -128,7 +117,7 @@
                 </div>
             @else
                 <div class="mt-10">
-                    @if ($filters['search'] !== '' || $filters['batch'] || $filters['graduation_year'] || $filters['country'] || $filters['profession'] || $filters['membership_type_id'] || $filters['membership_tier_id'])
+                    @if ($filters['search'] !== '' || $filters['batch'] || $filters['graduation_year'] || $filters['profession'] || $filters['membership_type_id'] || $filters['membership_tier_id'])
                         <x-empty-state
                             title="No members match your search"
                             description="Try adjusting your search terms or clearing the filters to see the full directory."

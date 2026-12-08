@@ -41,6 +41,12 @@ class MemberRegisterController extends Controller
             ])->withInput($request->only(['student_id', 'full_name', 'email']));
         }
 
+        if (! $alumni->email || strcasecmp($alumni->email, $request->email) !== 0) {
+            return back()->withErrors([
+                'email' => 'The email address does not match our alumni records. Please contact administration if this is incorrect.',
+            ])->withInput($request->only(['student_id', 'full_name', 'email']));
+        }
+
         if ($alumni->user) {
             return back()->withErrors([
                 'student_id' => 'This alumni record is already linked to an existing account.',
@@ -64,6 +70,10 @@ class MemberRegisterController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('member.dashboard')->with('success', 'Welcome to the EDAA Member Portal!');
+        $user->sendEmailVerificationNotification();
+
+        return redirect()
+            ->route('verification.notice')
+            ->with('status', 'We sent a verification link to your email address.');
     }
 }

@@ -7,13 +7,11 @@ use App\Models\Membership;
 use App\Models\MembershipTier;
 use App\Models\MembershipType;
 use App\Models\User;
-use App\Notifications\MemberVerifyEmail;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class MemberVerificationTest extends TestCase
@@ -47,17 +45,11 @@ class MemberVerificationTest extends TestCase
             'email' => 'member@test.com',
             'alumni_id' => $alumni->id,
             'password' => Hash::make('Password1'),
-            'email_verified_at' => null,
+            'email_verified_at' => now(),
         ], $userOverrides ?? []));
 
         return compact('alumni', 'membership', 'user', 'type', 'tier');
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Email Verification — not implemented (no email verification)
-    |--------------------------------------------------------------------------
-    */
 
     /*
     |--------------------------------------------------------------------------
@@ -291,15 +283,4 @@ class MemberVerificationTest extends TestCase
             ->assertSee('Your profile is public');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | IDOR Prevention — verification not implemented
-    |--------------------------------------------------------------------------
-    */
-
-    /*
-    |--------------------------------------------------------------------------
-    | Registration Flow — verification not implemented
-    |--------------------------------------------------------------------------
-    */
 }

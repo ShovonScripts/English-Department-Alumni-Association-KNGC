@@ -48,7 +48,6 @@ class EventFactory extends Factory
         ];
 
         $cities = ['Lagos', 'Accra', 'Nairobi', 'Cairo', 'Ibadan', 'Abuja', 'Kampala'];
-        $countries = ['Nigeria', 'Ghana', 'Kenya', 'Egypt', 'Uganda'];
 
         $organizers = [
             'EDAA Events Committee',
@@ -73,7 +72,6 @@ class EventFactory extends Factory
             'venue' => $this->faker->optional(0.8)->randomElement($venues),
             'address' => $this->faker->optional(0.5)->streetAddress(),
             'city' => $this->faker->optional(0.7)->randomElement($cities),
-            'country' => $this->faker->optional(0.7)->randomElement($countries),
             'organizer' => $this->faker->optional(0.7)->randomElement($organizers),
             'capacity' => $this->faker->optional(0.5)->numberBetween(20, 500),
             'registration_deadline' => $this->faker->optional(0.4)->dateTimeBetween('-1 month', '-1 day'),

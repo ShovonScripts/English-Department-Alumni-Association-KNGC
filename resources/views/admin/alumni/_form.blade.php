@@ -119,18 +119,10 @@
             @enderror
         </div>
 
-        <div>
+        <div class="sm:col-span-2">
             <label for="city" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft">City</label>
-            <input type="text" id="city" name="city" value="{{ old('city', $alumni?->city) }}" placeholder="e.g. Lagos" class="{{ $inputClass }}">
+            <input type="text" id="city" name="city" value="{{ old('city', $alumni?->city) }}" placeholder="e.g. Dhaka" class="{{ $inputClass }}">
             @error('city')
-                <p class="mt-1.5 text-xs font-medium text-maroon-700">{{ $message }}</p>
-            @enderror
-        </div>
-
-        <div>
-            <label for="country" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft">Country</label>
-            <input type="text" id="country" name="country" value="{{ old('country', $alumni?->country) }}" placeholder="e.g. Nigeria" class="{{ $inputClass }}">
-            @error('country')
                 <p class="mt-1.5 text-xs font-medium text-maroon-700">{{ $message }}</p>
             @enderror
         </div>

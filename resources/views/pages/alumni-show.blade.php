@@ -157,12 +157,6 @@
                                     <dd class="ml-auto text-sm font-semibold text-navy-950">{{ $alumni->degree }}</dd>
                                 </div>
                             @endif
-                            @if ($alumni->student_id)
-                                <div class="flex items-start gap-3 rounded-md bg-cream/60 p-3">
-                                    <dt class="text-xs font-semibold uppercase tracking-wider text-ink-soft">Student ID</dt>
-                                    <dd class="ml-auto font-mono text-sm font-semibold text-navy-950">{{ $alumni->student_id }}</dd>
-                                </div>
-                            @endif
                             @if ($alumni->profession)
                                 <div class="flex items-start gap-3 rounded-md bg-cream/60 p-3">
                                     <dt class="text-xs font-semibold uppercase tracking-wider text-ink-soft">Profession</dt>
