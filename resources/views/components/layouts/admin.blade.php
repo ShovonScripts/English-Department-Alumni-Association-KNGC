@@ -11,7 +11,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
 
-    <title>{{ $title ? $title . ' · Admin | ' . config('site.name') : 'Admin Portal · ' . config('site.name') }}</title>
+    <title>{{ $title ? $title . ' · Admin | ' . \App\Models\SiteSetting::siteName() : 'Admin Portal · ' . \App\Models\SiteSetting::siteName() }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,7 +49,7 @@
 
             <footer class="border-t border-navy-100 bg-white/70 px-4 py-4 sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-2 text-xs text-navy-500">
-                    <p>&copy; {{ date('Y') }} {{ config('site.name') }} · Executive Management Suite</p>
+                    <p>&copy; {{ date('Y') }} {{ \App\Models\SiteSetting::siteName() }} · Executive Management Suite</p>
                     <p class="text-[11px] text-navy-400">English Department Alumni Association · KNGC</p>
                 </div>
             </footer>

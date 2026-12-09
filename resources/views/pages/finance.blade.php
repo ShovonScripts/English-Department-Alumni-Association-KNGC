@@ -1,11 +1,11 @@
 <x-layouts.app
     title="Financial Transparency"
-    description="View the aggregate financial overview and transparency information of {{ config('site.name') }}."
+    description="View the aggregate financial overview and transparency information of {{ \App\Models\SiteSetting::siteName() }}."
 >
 
     <x-page-header
         title="Financial Transparency"
-        description="A transparent overview of the financial position of {{ config('site.short_name') }}."
+        description="A transparent overview of the financial position of {{ \App\Models\SiteSetting::siteShortName() }}."
         eyebrow="Transparency"
         :breadcrumbs="[['label' => 'Finance']]"
     />
@@ -206,7 +206,7 @@
                 <div class="mt-6 space-y-4 text-sm leading-relaxed text-ink-soft">
                     <p>
                         Financial information shown on this page represents aggregate records maintained by the
-                        {{ config('site.name') }}. Individual member payments and individual expense records
+                        {{ \App\Models\SiteSetting::siteName() }}. Individual member payments and individual expense records
                         are not publicly disclosed.
                     </p>
                     <p>

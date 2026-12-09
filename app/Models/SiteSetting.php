@@ -83,4 +83,20 @@ class SiteSetting extends Model
     {
         return (string) static::get('announcement_text', '');
     }
+
+    /**
+     * Resolve the configured site full name with config fallback.
+     */
+    public static function siteName(): string
+    {
+        return (string) (static::get('site_name') ?: config('site.name'));
+    }
+
+    /**
+     * Resolve the configured site short name with config fallback.
+     */
+    public static function siteShortName(): string
+    {
+        return (string) (static::get('site_short_name') ?: config('site.short_name'));
+    }
 }

@@ -14,7 +14,7 @@
             <div class="lg:col-span-7 xl:col-span-8">
                 <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-gold-400/30 bg-gold-500/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gold-300 backdrop-blur-sm">
                     <span class="h-2 w-2 rounded-full bg-gold-400 animate-pulse"></span>
-                    {{ config('site.name') }}
+                    {{ \App\Models\SiteSetting::siteName() }}
                 </div>
 
                 <h1 x-data="{ shown: false }" x-intersect.once="shown = true" :class="shown ? 'aos-animate' : ''" class="aos-init aos-fade-up font-serif text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
@@ -23,7 +23,7 @@
                 </h1>
 
                 <p x-data="{ shown: false }" x-intersect.once="shown = true" :class="shown ? 'aos-animate' : ''" class="aos-init aos-fade-up aos-delay-200 mt-6 max-w-2xl text-base leading-relaxed text-navy-100 sm:text-lg">
-                    The {{ config('site.name') }} unites graduates, students, and teachers of the English Department of Kabi Nazrul Government College, Dhaka — a lifelong sanctuary built on language, literature, and fellowship since 1874.
+                    The {{ \App\Models\SiteSetting::siteName() }} unites graduates, students, and teachers of the English Department of Kabi Nazrul Government College, Dhaka — a lifelong sanctuary built on language, literature, and fellowship since 1874.
                 </p>
 
                 {{-- Interactive Quick Directory Search --}}
@@ -85,7 +85,7 @@
                             $logoLight = \App\Models\SiteSetting::get('logo_light_path');
                         @endphp
                         @if ($logoLight)
-                            <img src="{{ Storage::disk('public')->url($logoLight) }}" alt="{{ config('site.short_name') }}" class="mx-auto h-28 w-auto object-contain drop-shadow-md">
+                            <img src="{{ Storage::disk('public')->url($logoLight) }}" alt="{{ \App\Models\SiteSetting::siteShortName() }}" class="mx-auto h-28 w-auto object-contain drop-shadow-md">
                         @else
                             <span class="mx-auto flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-maroon-700 to-maroon-900 font-serif text-2xl font-bold tracking-wider text-white shadow-xl ring-2 ring-gold-500/60">
                                 KNGC

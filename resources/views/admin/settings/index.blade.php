@@ -52,7 +52,7 @@
                         type="text"
                         id="site_name"
                         name="site_name"
-                        value="{{ old('site_name', config('site.name')) }}"
+                        value="{{ old('site_name', \App\Models\SiteSetting::siteName()) }}"
                         placeholder="English Department Alumni Association KNGC"
                         required
                         class="focus-ring w-full rounded-md border border-navy-200 bg-white px-4 py-2.5 text-sm text-navy-950 placeholder-navy-400"
@@ -67,7 +67,7 @@
                         type="text"
                         id="site_short_name"
                         name="site_short_name"
-                        value="{{ old('site_short_name', config('site.short_name')) }}"
+                        value="{{ old('site_short_name', \App\Models\SiteSetting::siteShortName()) }}"
                         placeholder="EDAA-KNGC"
                         required
                         class="focus-ring w-full rounded-md border border-navy-200 bg-white px-4 py-2.5 text-sm text-navy-950 placeholder-navy-400"

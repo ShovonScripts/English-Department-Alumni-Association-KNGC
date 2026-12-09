@@ -134,7 +134,7 @@ $isAdmin = $currentUser && $currentUser->isAdmin();
     {{-- Main Navigation --}}
     <nav class="container-page flex items-center justify-between gap-4 py-2.5 sm:py-3" aria-label="Primary">
         {{-- Brand --}}
-        <a href="{{ route('home') }}" class="focus-ring flex items-center gap-3 rounded-lg transition-transform hover:scale-[1.01]" aria-label="{{ config('site.name') }} home">
+        <a href="{{ route('home') }}" class="focus-ring flex items-center gap-3 rounded-lg transition-transform hover:scale-[1.01]" aria-label="{{ \App\Models\SiteSetting::siteName() }} home">
             @php
                 $logoDark = \App\Models\SiteSetting::get('logo_dark_path');
                 $shortName = \App\Models\SiteSetting::get('site_short_name') ?: config('site.short_name');
